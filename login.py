@@ -420,9 +420,90 @@ def init_session_state() -> None:
         "last_saved_tx": None,
         "db_initialized": False,
         "db_backend": "",
+        "dark_mode": False,
     }
     for key, value in defaults.items():
         st.session_state.setdefault(key, value)
+
+
+def tampilkan_theme_control() -> None:
+    """Tampilkan kontrol tema dan terapkan palet warna dengan transisi halus."""
+    with st.container(horizontal=True, horizontal_alignment="right"):
+        st.toggle(
+            "🌙 Mode gelap",
+            key="dark_mode",
+            help="Aktifkan untuk mengganti tampilan antara tema terang dan gelap.",
+        )
+
+    if st.session_state.get("dark_mode", False):
+        colors = {
+            "background": "#101114",
+            "surface": "#1b1d22",
+            "surface_hover": "#252830",
+            "text": "#f3f4f6",
+            "muted": "#b3b8c2",
+            "border": "#343842",
+            "input": "#20232a",
+        }
+        color_scheme = "dark"
+    else:
+        colors = {
+            "background": "#f7f8fa",
+            "surface": "#ffffff",
+            "surface_hover": "#f1f3f6",
+            "text": "#20232b",
+            "muted": "#626875",
+            "border": "#e2e5ea",
+            "input": "#ffffff",
+        }
+        color_scheme = "light"
+
+    st.markdown(
+        f"""
+        <style>
+        :root {{ color-scheme: {color_scheme}; }}
+        html, body, [data-testid="stAppViewContainer"],
+        [data-testid="stHeader"], [data-testid="stSidebar"],
+        [data-testid="stBottom"] {{
+            background-color: {colors['background']} !important;
+            color: {colors['text']} !important;
+            transition: background-color 420ms ease, color 320ms ease;
+        }}
+        [data-testid="stAppViewContainer"] *, [data-testid="stSidebar"] * {{
+            transition-property: background-color, border-color, color, box-shadow;
+            transition-duration: 320ms;
+            transition-timing-function: ease;
+        }}
+        [data-testid="stVerticalBlockBorderWrapper"],
+        [data-testid="stMetric"], [data-testid="stForm"],
+        [data-testid="stExpander"], [data-testid="stDataFrame"],
+        [data-testid="stTable"] {{
+            background-color: {colors['surface']} !important;
+            border-color: {colors['border']} !important;
+        }}
+        [data-testid="stMarkdownContainer"], [data-testid="stCaptionContainer"],
+        [data-testid="stWidgetLabel"], [data-testid="stSidebar"] {{
+            color: {colors['text']} !important;
+        }}
+        [data-testid="stCaptionContainer"] {{ color: {colors['muted']} !important; }}
+        input, textarea, [data-baseweb="select"] > div,
+        [data-baseweb="input"] > div {{
+            background-color: {colors['input']} !important;
+            color: {colors['text']} !important;
+            border-color: {colors['border']} !important;
+        }}
+        button, [data-testid="stDownloadButton"] button {{
+            transition: transform 180ms ease, background-color 320ms ease,
+                        color 320ms ease, border-color 320ms ease !important;
+        }}
+        button:hover {{ transform: translateY(-1px); }}
+        @media (prefers-reduced-motion: reduce) {{
+            *, *::before, *::after {{ transition-duration: 0.01ms !important; }}
+        }}
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
 
 
 def tampilkan_flash_message() -> None:
@@ -555,6 +636,7 @@ def main() -> None:
     )
 
     init_session_state()
+    tampilkan_theme_control()
 
     db_ok, db_err = ensure_database()
     if not db_ok:
